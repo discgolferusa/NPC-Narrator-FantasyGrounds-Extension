@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root version="4.5" release="1.0">
+  <properties>
+    <name>NPC Narrator</name>
+    <version>1.0</version>
+    <author>NPCNarrator</author>
+    <description>Talk to campaign NPCs from Fantasy Grounds through NPC Narrator.</description>
+  </properties>
+  <base>
+    <script name="NpcNarratorProtocol" file="scripts/protocol.lua" />
+    <script name="NpcNarrator" file="scripts/npcnarrator.lua" />
+  </base>
+</root>
