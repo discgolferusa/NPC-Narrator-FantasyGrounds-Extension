@@ -1,0 +1,13 @@
+---
+description: New functionality must ship with unit and functional tests
+alwaysApply: true
+---
+
+# Tests required for new functionality
+
+Any new or changed product behavior must include automated tests before the task is finished.
+
+1. Unit tests for Lua protocol helpers and packaging.
+2. Functional tests for the stub editor contract and, when the sibling editor is present, Layer 2 against the local Yaml Editor.
+
+Run `npm test` before push.

@@ -1,0 +1,17 @@
+---
+description: Require feature branch off main, commit, push, and PR for every code change
+alwaysApply: true
+---
+
+# Git branch and PR workflow (required)
+
+Every code change must use a **feature branch off `main`**, **commit on that branch**, **push to origin**, and a **pull request**. Never commit or push directly to `main`.
+
+When implementation is complete:
+
+1. Confirm you are on the feature branch, not `main`.
+2. Commit relevant files. Do not commit secrets.
+3. `git push -u origin HEAD`
+4. `gh pr create --base main`
+
+Paired yaml-editor work uses the same branch slug.

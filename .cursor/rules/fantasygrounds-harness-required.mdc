@@ -1,0 +1,18 @@
+---
+description: Fantasy Grounds-related extension changes must run the local harness
+alwaysApply: true
+---
+
+# Fantasy Grounds harness required
+
+This machine has Fantasy Grounds Unity and `NPC-Yaml-Editor-CSharp`. Helper unit tests are not enough: the GET adapter contract must still bind, list NPCs, and run npc-turn against this editor tree.
+
+## Required run
+
+```bash
+npm test
+```
+
+Set `NPC_REQUIRE_FANTASYGROUNDS_LAYER2=1` to fail instead of skip when the editor or Fantasy Grounds is missing.
+
+Live Fantasy Grounds is still required for hosting a campaign, enabling the extension, and chat command smoke.
