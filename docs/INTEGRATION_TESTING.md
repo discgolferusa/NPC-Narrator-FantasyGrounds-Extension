@@ -6,9 +6,9 @@ This extension runs against this machine’s Fantasy Grounds Unity install and t
 
 | Layer | Backend | Confidence |
 |---|---|---|
-| Unit | Lua protocol helpers in wasmoon | Command parsing, URL building, callback shapes |
-| 1 | Stub editor HTTP | Extension URL helpers against the GET adapter |
-| 2 | Local Yaml Editor + stub middleware | Pairing, bind, NPC catalog, npc-turn |
+| Unit | Lua protocol helpers in wasmoon | Command parsing, URL building, mapping, harvest, callback shapes |
+| 1 | Stub editor HTTP | Bind, catalogs, whisper turn, events poll, unbind |
+| 2 | Local Yaml Editor + stub middleware | Pairing, bind, catalogs, scene access, npc-turn, events, unbind |
 | Live install | Real FG data folder | Unpacked extension lands where FG loads it |
 
 ```powershell
@@ -25,4 +25,6 @@ The automated suite does not host a Fantasy Grounds campaign window. After insta
 
 1. Enable **NPC Narrator** and confirm chat shows the load line.
 2. `/npcnarrator bind CODE` against a local or demo editor.
-3. `/npcnarrator talk NPCID hello` and confirm the NPC reply appears in chat.
+3. Player `/npcnarrator talk NPCID hello` and confirm narration plus dialogue appear in chat.
+4. Player `/npcnarrator whisper NPCID secret` and confirm only the speaker and host see it.
+5. Export a recap from the GM console and confirm a story record appears under encounter.

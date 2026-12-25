@@ -41,14 +41,24 @@ export class StubMiddleware {
       this.#json(res, 200, { ok: true });
       return;
     }
+    if (method === "GET" && url.pathname === "/party/characters") {
+      this.#json(res, 200, { characters: [{ id: "marta", name: "Marta" }] });
+      return;
+    }
+    if (method === "GET" && url.pathname === "/scene/access") {
+      this.#json(res, 200, { allowed: true, player_id: url.searchParams.get("player_id") });
+      return;
+    }
     if (method === "POST" && url.pathname === "/npc-turn") {
       this.lastNpcTurn = body;
       this.#json(res, 200, {
+        narration_text: "The room goes quiet.",
         dialogue_text: "Welcome in.",
         npc_name: "Innkeeper",
         npc_id: body.npc_id ?? "innkeeper",
         player_id: body.player_id,
         player_text: body.text,
+        visibility: body.visibility ?? "chat",
       });
       return;
     }

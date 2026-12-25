@@ -5,6 +5,7 @@ export class StubEditor {
   pairingCodes = new Set(["PAIRCODE1"]);
   sessions = new Map();
   lastTurn = null;
+  events = [];
   #server = null;
 
   async start() {
@@ -53,16 +54,46 @@ export class StubEditor {
       return;
     }
 
+    if (url.pathname === "/api/fantasygrounds/unbind") {
+      this.sessions.delete(url.searchParams.get("session_token") || "");
+      this.#json(res, 200, { ok: true, campaign_id: session.campaign_id });
+      return;
+    }
     if (url.pathname === "/api/fantasygrounds/npcs") {
       this.#json(res, 200, { npcs: [{ id: "innkeeper", name: "Innkeeper", role: "Innkeeper" }] });
       return;
     }
+    if (url.pathname === "/api/fantasygrounds/locations") {
+      this.#json(res, 200, { locations: [{ id: "tavern", name: "Tavern" }] });
+      return;
+    }
+    if (url.pathname === "/api/fantasygrounds/party/characters") {
+      this.#json(res, 200, { characters: [{ id: "marta", name: "Marta" }] });
+      return;
+    }
+    if (url.pathname === "/api/fantasygrounds/scene/access") {
+      this.#json(res, 200, { allowed: true, player_id: url.searchParams.get("player_id") });
+      return;
+    }
     if (url.pathname === "/api/fantasygrounds/knowledge") {
       this.#json(res, 200, {
-        knowledge: [{ title: "Tavern rumor", body: "The cellar is locked." }],
-        threads: [],
-        clocks: [],
+        knowledge: [{ name: "Tavern rumor", player_text: "The cellar is locked." }],
+        threads: [{ name: "Missing caravan", player_text: "Find the wagons." }],
+        clocks: [{ name: "Alarm", filled: 1, size: 4, player_text: "Guards stir." }],
       });
+      return;
+    }
+    if (url.pathname === "/api/fantasygrounds/events") {
+      const after = Number(url.searchParams.get("after") || "0");
+      this.#json(res, 200, { events: this.events.filter((event) => event.seq > after) });
+      return;
+    }
+    if (url.pathname === "/api/fantasygrounds/npcs/create") {
+      this.#json(res, 200, { id: "new_npc", name: url.searchParams.get("name"), campaign_id: session.campaign_id });
+      return;
+    }
+    if (url.pathname === "/api/fantasygrounds/locations/create") {
+      this.#json(res, 200, { id: "new_location", name: url.searchParams.get("name"), campaign_id: session.campaign_id });
       return;
     }
     if (url.pathname === "/api/fantasygrounds/npc-turn") {
@@ -70,8 +101,19 @@ export class StubEditor {
         npc_id: url.searchParams.get("npc_id"),
         player_id: url.searchParams.get("player_id"),
         text: url.searchParams.get("text"),
+        visibility: url.searchParams.get("visibility"),
+        location_id: url.searchParams.get("location_id"),
       };
-      this.#json(res, 200, { dialogue_text: "Welcome in.", npc_name: "Innkeeper" });
+      this.events.push({
+        seq: this.events.length + 1,
+        type: "campaignText",
+        payload: { dialogue_text: "Welcome in.", npc_name: "Innkeeper", visibility: this.lastTurn.visibility || "chat" },
+      });
+      this.#json(res, 200, {
+        narration_text: "The room goes quiet.",
+        dialogue_text: "Welcome in.",
+        npc_name: "Innkeeper",
+      });
       return;
     }
 
