@@ -98,7 +98,7 @@ export async function startLocalEditor() {
     stop: async () => {
       await stopProcess(child);
       await middleware.stop();
-      rmSync(dataRoot, { recursive: true, force: true });
+      await removeDir(dataRoot);
     },
   };
 }
@@ -205,9 +205,27 @@ async function stopProcess(child) {
   }
   if (process.platform === "win32") {
     spawnSync("taskkill", ["/pid", String(child.pid), "/t", "/f"], { stdio: "ignore" });
+    const started = Date.now();
+    while (child.exitCode === null && Date.now() - started < 5000) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
     return;
   }
   child.kill("SIGTERM");
+}
+
+async function removeDir(dir) {
+  let lastError;
+  for (let attempt = 0; attempt < 10; attempt++) {
+    try {
+      rmSync(dir, { recursive: true, force: true });
+      return;
+    } catch (error) {
+      lastError = error;
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+  }
+  throw lastError;
 }
 
 async function freePort() {

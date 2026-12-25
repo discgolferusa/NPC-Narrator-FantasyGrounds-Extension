@@ -65,6 +65,19 @@ describe("NpcNarratorProtocol", () => {
     expect(mapped).toBe("greyhaven_innkeeper");
   });
 
+  it("treats Fantasy Grounds JSON nulls as empty text", async () => {
+    lua = await loadProtocol();
+    expect(await lua.doString("return NpcNarratorProtocol.trim(nil)")).toBe("");
+    const trimmed = await lua.doString(`
+      local decoded = { narration_text = {}, dialogue_text = nil }
+      return {
+        NpcNarratorProtocol.trim(decoded.narration_text),
+        NpcNarratorProtocol.trim(decoded.dialogue_text),
+      }
+    `);
+    expect(trimmed).toEqual(["", ""]);
+  });
+
   it("prints narration, dialogue, threads, and clocks", async () => {
     lua = await loadProtocol();
     const lines = await lua.doString(`

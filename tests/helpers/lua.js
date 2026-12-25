@@ -195,7 +195,7 @@ export async function loadNpcNarrator() {
         elseif string.find(url, "npc-turn", 1, true) then
           body = '{"narration_text":"The room goes quiet.","dialogue_text":"Welcome in.","npc_name":"Innkeeper"}'
         elseif string.find(url, "/events", 1, true) then
-          body = '{"events":[]}'
+          body = '{"events":[{"seq":1,"type":"campaignText","payload":{"source":"fantasygrounds_npc_turn","narration_text":null,"dialogue_text":null,"npc_text":null}},{"seq":2,"type":"campaignText","payload":{"source":"browser","npc_name":"Innkeeper","narration_text":"A door opens.","dialogue_text":"Come in."}}]}'
         end
         callback(body)
       end,

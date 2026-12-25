@@ -307,7 +307,11 @@ function pollEvents()
         if event.type == "campaignJournalExport" then
           applyJournal(event.payload)
         elseif event.type == "campaignText" then
-          applyCaption(event.payload)
+          local payload = event.payload
+          -- Host talk already printed the GET npc-turn reply. Skip the matching caption events.
+          if type(payload) == "table" and NpcNarratorProtocol.trim(payload.source) ~= "fantasygrounds_npc_turn" then
+            applyCaption(payload)
+          end
         end
       end
       DB.setValue(AFTER_PATH, "number", after)

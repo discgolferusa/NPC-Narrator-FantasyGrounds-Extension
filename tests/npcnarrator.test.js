@@ -66,6 +66,17 @@ describe("NpcNarrator Fantasy Grounds script", () => {
     expect(chat).toContain("Welcome in.");
   });
 
+  it("polls captions without reprinting host talk or JSON nulls", async () => {
+    lua = await loadNpcNarrator();
+    await lua.doString("onInit(); pollEvents()");
+
+    const chat = await lua.doString("return chatLines");
+    expect(chat.join("\n")).not.toContain("table:");
+    expect(chat).toContain("A door opens.");
+    expect(chat).toContain("Come in.");
+    expect(chat).not.toContain("The room goes quiet.");
+  });
+
   it("runs host whisper with whisper visibility", async () => {
     lua = await loadNpcNarrator();
     await lua.doString('onInit(); processCommand(nil, "whisper innkeeper keep this quiet")');

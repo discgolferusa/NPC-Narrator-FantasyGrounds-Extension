@@ -30,7 +30,11 @@ PLAYER_ACTIONS = {
 }
 
 function trim(value)
-  return (tostring(value or ""):gsub("^%s+", ""):gsub("%s+$", ""))
+  local kind = type(value)
+  if kind ~= "string" and kind ~= "number" then
+    return ""
+  end
+  return (tostring(value):gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
 function encode(value)
