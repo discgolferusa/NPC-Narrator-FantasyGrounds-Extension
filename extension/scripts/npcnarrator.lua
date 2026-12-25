@@ -13,11 +13,6 @@ local pollArmed = false
 local requestSeq = 0
 local catalogs = { npcs = {}, locations = {}, party = {} }
 
-local function nextRequestId()
-  requestSeq = requestSeq + 1
-  return "fg-" .. tostring(requestSeq) .. "-" .. currentIdentity()
-end
-
 local function chat(text)
   local message = tostring(text or "")
   if ChatManager and ChatManager.SystemMessage then
@@ -59,6 +54,11 @@ local function currentIdentity()
     return identity
   end
   return worldId()
+end
+
+local function nextRequestId()
+  requestSeq = requestSeq + 1
+  return "fg-" .. tostring(requestSeq) .. "-" .. currentIdentity()
 end
 
 local function currentUsername()
