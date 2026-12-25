@@ -33,16 +33,33 @@ describe("layer 1 stub editor contract", () => {
     expect(catalog.npcs[0].id).toBe("innkeeper");
 
     const talkPath = await lua.doString(
-      `return NpcNarratorProtocol.talkPath(${JSON.stringify(bound.session_token)}, "innkeeper", "gm", "Hello there")`,
+      `return NpcNarratorProtocol.talkPath(${JSON.stringify(bound.session_token)}, "innkeeper", "gm", "Hello there", { visibility = "whisper", location_id = "tavern" })`,
     );
     const turn = await fetch(editor.url + talkPath);
     expect(turn.status).toBe(200);
     const reply = await turn.json();
     expect(reply.dialogue_text).toBe("Welcome in.");
+    expect(reply.narration_text).toBe("The room goes quiet.");
     expect(editor.lastTurn).toEqual({
       npc_id: "innkeeper",
       player_id: "gm",
       text: "Hello there",
+      visibility: "whisper",
+      location_id: "tavern",
     });
+
+    const eventsPath = await lua.doString(
+      `return NpcNarratorProtocol.eventsPath(${JSON.stringify(bound.session_token)}, 0)`,
+    );
+    const events = await fetch(editor.url + eventsPath);
+    expect(events.status).toBe(200);
+    const payload = await events.json();
+    expect(payload.events[0].type).toBe("campaignText");
+
+    const unbindPath = await lua.doString(
+      `return NpcNarratorProtocol.unbindPath(${JSON.stringify(bound.session_token)})`,
+    );
+    const unbind = await fetch(editor.url + unbindPath);
+    expect(unbind.status).toBe(200);
   });
 });

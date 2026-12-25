@@ -15,6 +15,9 @@ describe("NpcNarratorProtocol", () => {
     const bind = await lua.doString('return NpcNarratorProtocol.parseCommand("bind PAIR CODE")');
     expect(bind).toEqual({ action: "bind", rest: "PAIR CODE" });
 
+    const whisper = await lua.doString('return NpcNarratorProtocol.parseCommand("whisper innkeeper keep this quiet")');
+    expect(whisper).toEqual({ action: "whisper", rest: "innkeeper keep this quiet" });
+
     const talk = await lua.doString(`
       local npcId, text = NpcNarratorProtocol.parseTalk("innkeeper Hello there")
       return { npcId, text }
@@ -22,11 +25,14 @@ describe("NpcNarratorProtocol", () => {
     expect(talk).toEqual(["innkeeper", "Hello there"]);
 
     const path = await lua.doString(
-      'return NpcNarratorProtocol.talkPath("sess token", "innkeeper", "gm", "Hello there")',
+      'return NpcNarratorProtocol.talkPath("sess token", "innkeeper", "gm", "Hello there", { visibility = "whisper", location_id = "tavern", request_id = "r1" })',
     );
     expect(path).toContain("/api/fantasygrounds/npc-turn?session_token=sess%20token");
     expect(path).toContain("npc_id=innkeeper");
     expect(path).toContain("text=Hello%20there");
+    expect(path).toContain("visibility=whisper");
+    expect(path).toContain("location_id=tavern");
+    expect(path).toContain("request_id=r1");
   });
 
   it("reads both Fantasy Grounds openURL callback shapes", async () => {
@@ -44,5 +50,67 @@ describe("NpcNarratorProtocol", () => {
       return text
     `);
     expect(spoken).toHaveLength(800);
+  });
+
+  it("treats host and local mode as GM, and maps names onto catalog ids", async () => {
+    lua = await loadProtocol();
+    expect(await lua.doString("return NpcNarratorProtocol.isHostSession(false, true)")).toBe(true);
+    expect(await lua.doString("return NpcNarratorProtocol.isHostAction('bind')")).toBe(true);
+    expect(await lua.doString("return NpcNarratorProtocol.isHostAction('talk')")).toBe(false);
+
+    const mapped = await lua.doString(`
+      local rows = { { id = "greyhaven_innkeeper", name = "Innkeeper" } }
+      return NpcNarratorProtocol.matchCatalogId("Innkeeper", rows)
+    `);
+    expect(mapped).toBe("greyhaven_innkeeper");
+  });
+
+  it("treats Fantasy Grounds JSON nulls as empty text", async () => {
+    lua = await loadProtocol();
+    expect(await lua.doString("return NpcNarratorProtocol.trim(nil)")).toBe("");
+    const trimmed = await lua.doString(`
+      local decoded = { narration_text = {}, dialogue_text = nil }
+      return {
+        NpcNarratorProtocol.trim(decoded.narration_text),
+        NpcNarratorProtocol.trim(decoded.dialogue_text),
+      }
+    `);
+    expect(trimmed).toEqual(["", ""]);
+  });
+
+  it("prints narration, dialogue, threads, and clocks", async () => {
+    lua = await loadProtocol();
+    const lines = await lua.doString(`
+      local turn = NpcNarratorProtocol.turnLines({
+        narration_text = "The room goes quiet.",
+        dialogue_text = "Welcome in.",
+        npc_name = "Innkeeper",
+      })
+      return { turn[1].text, turn[2].text }
+    `);
+    expect(lines).toEqual(["The room goes quiet.", "Welcome in."]);
+
+    const knowledge = await lua.doString(`
+      local lines = NpcNarratorProtocol.knowledgeLines({
+        knowledge = { { name = "Rumor", player_text = "Cellar locked." } },
+        threads = { { name = "Missing caravan", player_text = "Find the wagons." } },
+        clocks = { { name = "Alarm", filled = 2, size = 6, player_text = "Guards stir." } },
+      })
+      return lines
+    `);
+    expect(knowledge[0]).toContain("Rumor");
+    expect(knowledge[1]).toContain("Thread");
+    expect(knowledge[2]).toContain("2/6");
+  });
+
+  it("builds a fantasygrounds harvest bundle", async () => {
+    lua = await loadProtocol();
+    const bundle = await lua.doString(`
+      return NpcNarratorProtocol.harvestBundle("fg-world", "Greyhaven", {}, { { id = "Innkeeper", name = "Innkeeper" } }, {}, "greyhaven_intro")
+    `);
+    expect(bundle.provider).toBe("fantasygrounds");
+    expect(bundle.actors[0].name).toBe("Innkeeper");
+    expect(bundle.campaign_id).toBe("greyhaven_intro");
+    expect(bundle.destination).toBe("existing");
   });
 });
