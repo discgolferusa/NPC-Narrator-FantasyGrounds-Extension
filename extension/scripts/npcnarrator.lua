@@ -703,8 +703,22 @@ local function recordText(node, fallback)
   return text
 end
 
+local function harvestNamedRecords(kind)
+  local rows = {}
+  if not DB.getChildren then
+    return rows
+  end
+  for _, node in pairs(DB.getChildren(kind) or {}) do
+    local name = recordName(node)
+    if name ~= "" then
+      table.insert(rows, { id = name, name = name, text = recordText(node, name) })
+    end
+  end
+  return rows
+end
+
 function harvestWorld()
-  local journals, actors, scenes = {}, {}, {}
+  local journals, actors, scenes, items = {}, {}, {}, {}
   if DB.getChildren then
     for _, node in pairs(DB.getChildren("encounter") or {}) do
       local name = recordName(node)
@@ -728,9 +742,25 @@ function harvestWorld()
         table.insert(scenes, { id = name, name = name, notes = recordText(node, name) })
       end
     end
+    for _, node in pairs(DB.getChildren("item") or {}) do
+      local name = recordName(node)
+      if name ~= "" then
+        table.insert(items, {
+          id = name,
+          name = name,
+          type = "item",
+          description = recordText(node, name),
+        })
+      end
+    end
+  end
+  local quests = harvestNamedRecords("quest")
+  local notes = harvestNamedRecords("notes")
+  if #notes == 0 then
+    notes = harvestNamedRecords("note")
   end
   local campaignId = NpcNarratorProtocol.trim(DB.getValue(CAMPAIGN_PATH, ""))
-  local bundle = NpcNarratorProtocol.harvestBundle(worldId(), worldId(), journals, actors, scenes, campaignId)
+  local bundle = NpcNarratorProtocol.harvestBundle(worldId(), worldId(), journals, actors, scenes, campaignId, items, quests, notes)
   local encoded = Utility.encodeJSON and Utility.encodeJSON(bundle) or ""
   local path = "npcnarrator-vtt-bundle.json"
   if File and File.saveTextFile then
