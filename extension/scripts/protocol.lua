@@ -253,12 +253,15 @@ function knowledgeLines(payload)
   return lines
 end
 
-function harvestBundle(worldId, worldLabel, journals, actors, scenes, campaignId)
+function harvestBundle(worldId, worldLabel, journals, actors, scenes, campaignId, items, quests, notes)
   campaignId = trim(campaignId)
+  items = items or {}
+  quests = quests or {}
+  notes = notes or {}
   return {
     schema_version = 1,
     provider = "fantasygrounds",
-    adapter_version = "1.1.0",
+    adapter_version = "1.2.0",
     world_id = worldId or "fantasygrounds",
     world_label = worldLabel or worldId or "Fantasy Grounds",
     destination = campaignId ~= "" and "existing" or "create_new",
@@ -267,10 +270,16 @@ function harvestBundle(worldId, worldLabel, journals, actors, scenes, campaignId
     journals = journals or {},
     actors = actors or {},
     scenes = scenes or {},
+    items = items,
+    quests = quests,
+    notes = notes,
     meta = {
       journal_count = #(journals or {}),
       actor_count = #(actors or {}),
       scene_count = #(scenes or {}),
+      item_count = #items,
+      quest_count = #quests,
+      note_count = #notes,
       warnings = { "Harvested names only. Upload this file on the NPC Narrator import page." },
     },
   }

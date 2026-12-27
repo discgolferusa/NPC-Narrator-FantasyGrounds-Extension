@@ -113,4 +113,25 @@ describe("NpcNarratorProtocol", () => {
     expect(bundle.campaign_id).toBe("greyhaven_intro");
     expect(bundle.destination).toBe("existing");
   });
+
+  it("includes harvested items, quests, and notes", async () => {
+    lua = await loadProtocol();
+    const bundle = await lua.doString(`
+      return NpcNarratorProtocol.harvestBundle(
+        "fg-world",
+        "Greyhaven",
+        {},
+        {},
+        {},
+        "",
+        { { id = "Brass Key", name = "Brass Key", description = "Opens the private room." } },
+        { { id = "Missing Courier", name = "Missing Courier", text = "Find the courier." } },
+        { { id = "Harbour rumor", name = "Harbour rumor", text = "A private room was paid for." } }
+      )
+    `);
+    expect(bundle.items[0].name).toBe("Brass Key");
+    expect(bundle.quests[0].name).toBe("Missing Courier");
+    expect(bundle.notes[0].name).toBe("Harbour rumor");
+    expect(bundle.meta.item_count).toBe(1);
+  });
 });

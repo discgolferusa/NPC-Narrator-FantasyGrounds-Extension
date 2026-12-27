@@ -58,6 +58,8 @@ describe.skipIf(!hasFg || !hasEditor)("layer 2 yaml editor contract", () => {
     );
     const locations = await fetch(editor.url + locationsPath);
     expect(locations.status).toBe(200);
+    const locationCatalog = await locations.json();
+    expect(Array.isArray(locationCatalog.locations)).toBe(true);
 
     const partyPath = await lua.doString(
       `return NpcNarratorProtocol.sessionPath("party/characters", ${JSON.stringify(bound.session_token)})`,
